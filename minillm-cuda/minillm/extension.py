@@ -1,3 +1,4 @@
+import torch
 from pathlib import Path
 from functools import lru_cache
 from torch.utils.cpp_extension import load
@@ -12,6 +13,8 @@ SOURCES = [
     ROOT_DIR / "operators/rmsnorm/rmsnorm_v2.cu",
     ROOT_DIR / "operators/rmsnorm/rmsnorm_v3.cu",
     ROOT_DIR / "operators/rmsnorm/rmsnorm_v3b.cu",
+    ROOT_DIR / "operators/rmsnorm/rmsnorm_v4.cu",
+    ROOT_DIR / "operators/rmsnorm/rmsnorm_v5.cu",
 ]
 
 
@@ -51,6 +54,34 @@ def rmsnorm_v3b(X, W, eps=1e-6):
     return get_extension().rmsnorm_v3b(X, W, eps)
 
 
+def rmsnorm_v4(X, W, eps=1e-6):
+    return get_extension().rmsnorm_v4(X, W, eps)
+
+
+def rmsnorm_v5(X, W, eps=1e-6, block_size=256):
+    return get_extension().rmsnorm_v5(
+        X, W, eps, block_size
+    )
+
+
+def select_rmsnorm_block_size(X):
+    if (
+        X.dtype == torch.float16
+        and X.dim() >= 1
+        and X.size(-1) == 896
+        and X.numel() > 896
+    ):
+        return 128
+
+    return 256
+
+
+def rmsnorm(X, W, eps=1e-6):
+    block_size = select_rmsnorm_block_size(X)
+
+    return rmsnorm_v5(X, W, eps, block_size)
+
+
 if __name__ == "__main__":
     module = get_extension()
 
@@ -62,3 +93,5 @@ if __name__ == "__main__":
     print("RMSNorm V2 available:", hasattr(module, "rmsnorm_v2"))
     print("RMSNorm V3 available:", hasattr(module, "rmsnorm_v3"))
     print("RMSNorm V3-B available:", hasattr(module, "rmsnorm_v3b"))
+    print("RMSNorm V4 available:", hasattr(module, "rmsnorm_v4"))
+    print("RMSNorm V5 available:", hasattr(module, "rmsnorm_v5"))

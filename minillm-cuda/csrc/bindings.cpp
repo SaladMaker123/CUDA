@@ -35,6 +35,19 @@ torch::Tensor rmsnormV3B(
     double eps
 );
 
+torch::Tensor rmsnormV4(
+    torch::Tensor X,
+    torch::Tensor W,
+    double eps
+);
+
+torch::Tensor rmsnormV5(
+    torch::Tensor X,
+    torch::Tensor W,
+    double eps,
+    int64_t blockSize
+);
+
 PYBIND11_MODULE(TORCH_EXTENSION_NAME, m)
 {
     m.def("vector_add", &vectorAdd, "CUDA Vector Add");
@@ -48,4 +61,6 @@ PYBIND11_MODULE(TORCH_EXTENSION_NAME, m)
     m.def("rmsnorm_v3", &rmsnormV3, "CUDA RMSNorm V3");
 
     m.def("rmsnorm_v3b", &rmsnormV3B, "CUDA RMSNorm V3-B");
+    m.def("rmsnorm_v4", &rmsnormV4, "CUDA RMSNorm V4");
+    m.def("rmsnorm_v5", &rmsnormV5, "CUDA RMSNorm V5");
 }

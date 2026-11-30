@@ -7,7 +7,7 @@ from flashinfer.norm import rmsnorm as flashinfer_rmsnorm
 
 from transformers.models.qwen2.modeling_qwen2 import Qwen2RMSNorm
 
-from minillm.extension import get_extension, rmsnorm_v0, rmsnorm_v1, rmsnorm_v2, rmsnorm_v3, rmsnorm_v3b
+from minillm.extension import get_extension, rmsnorm_v0, rmsnorm_v1, rmsnorm_v2, rmsnorm_v3, rmsnorm_v3b, rmsnorm_v4, rmsnorm_v5, rmsnorm
 
 
 # Registered CUDA implementations
@@ -17,6 +17,12 @@ IMPLEMENTATIONS = {
     "v2": rmsnorm_v2,
     "v3": rmsnorm_v3,
     "v3b": rmsnorm_v3b,
+    "v4": rmsnorm_v4,
+    "v5_64": lambda X, W, eps: rmsnorm_v5(X, W, eps, 64),
+    "v5_128": lambda X, W, eps: rmsnorm_v5(X, W, eps, 128),
+    "v5_256": lambda X, W, eps: rmsnorm_v5(X, W, eps, 256),
+    "v5_512": lambda X, W, eps: rmsnorm_v5(X, W, eps, 512),
+    "final": rmsnorm,
 }
 
 
