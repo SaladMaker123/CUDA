@@ -4,7 +4,7 @@ import torch
 
 from transformers.models.qwen2.modeling_qwen2 import Qwen2RMSNorm
 
-from minillm.extension import get_extension, rmsnorm_v0, rmsnorm_v1, rmsnorm_v2
+from minillm.extension import get_extension, rmsnorm_v0, rmsnorm_v1, rmsnorm_v2, rmsnorm_v3, rmsnorm_v3b
 
 
 # Registered CUDA implementations
@@ -12,6 +12,8 @@ IMPLEMENTATIONS = {
     "v0": rmsnorm_v0,
     "v1": rmsnorm_v1,
     "v2": rmsnorm_v2,
+    "v3": rmsnorm_v3,
+    "v3b": rmsnorm_v3b,
 }
 
 

@@ -10,6 +10,8 @@ SOURCES = [
     ROOT_DIR / "operators/rmsnorm/rmsnorm_v0.cu",
     ROOT_DIR / "operators/rmsnorm/rmsnorm_v1.cu",
     ROOT_DIR / "operators/rmsnorm/rmsnorm_v2.cu",
+    ROOT_DIR / "operators/rmsnorm/rmsnorm_v3.cu",
+    ROOT_DIR / "operators/rmsnorm/rmsnorm_v3b.cu",
 ]
 
 
@@ -41,6 +43,14 @@ def rmsnorm_v2(X, W, eps=1e-6):
     return get_extension().rmsnorm_v2(X, W, eps)
 
 
+def rmsnorm_v3(X, W, eps=1e-6):
+    return get_extension().rmsnorm_v3(X, W, eps)
+
+
+def rmsnorm_v3b(X, W, eps=1e-6):
+    return get_extension().rmsnorm_v3b(X, W, eps)
+
+
 if __name__ == "__main__":
     module = get_extension()
 
@@ -50,3 +60,5 @@ if __name__ == "__main__":
     print("RMSNorm V0 available:", hasattr(module, "rmsnorm_v0"))
     print("RMSNorm V1 available:", hasattr(module, "rmsnorm_v1"))
     print("RMSNorm V2 available:", hasattr(module, "rmsnorm_v2"))
+    print("RMSNorm V3 available:", hasattr(module, "rmsnorm_v3"))
+    print("RMSNorm V3-B available:", hasattr(module, "rmsnorm_v3b"))
