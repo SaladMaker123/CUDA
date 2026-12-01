@@ -1,0 +1,290 @@
+#include <ATen/ATen.h>
+#include <c10/util/Half.h>
+#include <c10/cuda/CUDAGuard.h>
+#include <c10/cuda/CUDAStream.h>
+#include <c10/cuda/CUDAException.h>
+
+#include <cuda_runtime.h>
+#include <cuda_fp16.h>
+
+#include <cstdint>
+#include <cmath>
+#include <limits>
+constexpr int BLOCK_SIZE = 256;
+// Address alignment check
+static bool isAligned(const void* ptr, size_t alignment)
+{
+    return reinterpret_cast<uintptr_t>(ptr) % alignment == 0;
+}
+
+// Calculate grid size
+static int getGridSize(int64_t numElements)
+{
+    int64_t numBlocks =
+        numElements / BLOCK_SIZE
+        + (numElements % BLOCK_SIZE != 0);
+    TORCH_CHECK(
+        numBlocks <= std::numeric_limits<int>::max(),
+        "Grid size is too large"
+    );
+    return static_cast<int>(numBlocks);
+}
+// SwiGLU V2: Scalar Fallback
+template<typename T>
+__global__ void swigluV2ScalarKernel(
+    const T* G,
+    const T* U,
+    T* Y,
+    int64_t numElements
+)
+{
+    int64_t idx =
+        static_cast<int64_t>(blockIdx.x) * BLOCK_SIZE
+        + threadIdx.x;
+
+    if(idx >= numElements)
+    {
+        return;
+    }
+
+    float g = static_cast<float>(G[idx]);
+    float u = static_cast<float>(U[idx]);
+
+    float silu = g / (1.0f + expf(-g));
+
+    T activated = static_cast<T>(silu);
+
+    Y[idx] = static_cast<T>(
+        static_cast<float>(activated) * u
+    );
+}
+
+// SwiGLU V2: FP16 half2 Vectorization
+__global__ void swigluV2Half2Kernel(
+    const __half2* G,
+    const __half2* U,
+    __half2* Y,
+    int64_t numVecs
+)
+{
+    int64_t idx =
+        static_cast<int64_t>(blockIdx.x) * BLOCK_SIZE
+        + threadIdx.x;
+
+    if(idx >= numVecs)
+    {
+        return;
+    }
+
+    // STEP 1: Vectorized load and convert to FP32
+    float2 g = __half22float2(G[idx]);
+    float2 u = __half22float2(U[idx]);
+
+    // STEP 2: Compute SiLU
+    float sx = g.x / (1.0f + expf(-g.x));
+    float sy = g.y / (1.0f + expf(-g.y));
+
+    // STEP 3: Match Qwen2.5 rounding order
+    __half2 activated = __floats2half2_rn(sx, sy);
+
+    float2 a = __half22float2(activated);
+
+    // STEP 4: Elementwise multiplication
+    // and vectorized store
+    Y[idx] = __floats2half2_rn(
+        a.x * u.x,
+        a.y * u.y
+    );
+}
+
+
+// SwiGLU V2: FP32 float4 Vectorization
+__global__ void swigluV2Float4Kernel(
+    const float4* G,
+    const float4* U,
+    float4* Y,
+    int64_t numVecs
+)
+{
+    int64_t idx =
+        static_cast<int64_t>(blockIdx.x) * BLOCK_SIZE
+        + threadIdx.x;
+
+    if(idx >= numVecs)
+    {
+        return;
+    }
+
+    // STEP 1: Vectorized load
+    float4 g = G[idx];
+    float4 u = U[idx];
+
+    // STEP 2: SiLU and elementwise multiplication
+    float4 y;
+
+    y.x = (g.x / (1.0f + expf(-g.x))) * u.x;
+    y.y = (g.y / (1.0f + expf(-g.y))) * u.y;
+    y.z = (g.z / (1.0f + expf(-g.z))) * u.z;
+    y.w = (g.w / (1.0f + expf(-g.w))) * u.w;
+
+    // STEP 3: Vectorized store
+    Y[idx] = y;
+}
+
+
+// CUDA Launcher
+at::Tensor swigluV2(
+    at::Tensor G,
+    at::Tensor U
+)
+{
+    // STEP 1: Check input tensors
+    TORCH_CHECK(
+        G.is_cuda(),
+        "G must be a CUDA tensor"
+    );
+
+    TORCH_CHECK(
+        U.is_cuda(),
+        "U must be a CUDA tensor"
+    );
+
+    TORCH_CHECK(
+        G.device() == U.device(),
+        "G and U must be on the same device"
+    );
+
+    TORCH_CHECK(
+        G.scalar_type() == at::kHalf ||
+        G.scalar_type() == at::kFloat,
+        "G must be FP16 or FP32"
+    );
+
+    TORCH_CHECK(
+        G.scalar_type() == U.scalar_type(),
+        "G and U must have the same dtype"
+    );
+
+    TORCH_CHECK(
+        G.sizes() == U.sizes(),
+        "G and U must have the same shape"
+    );
+
+    TORCH_CHECK(
+        G.is_contiguous(),
+        "G must be contiguous"
+    );
+
+    TORCH_CHECK(
+        U.is_contiguous(),
+        "U must be contiguous"
+    );
+
+    // STEP 2: Set CUDA device
+    const c10::cuda::CUDAGuard deviceGuard(
+        G.device()
+    );
+
+    // STEP 3: Allocate output tensor
+    auto Y = at::empty_like(G);
+
+    int64_t numElements = G.numel();
+
+    if(numElements == 0)
+    {
+        return Y;
+    }
+
+    // STEP 4: Get current CUDA stream
+    cudaStream_t stream =
+        c10::cuda::getCurrentCUDAStream().stream();
+
+    // STEP 5: Select FP16 execution path
+    if(G.scalar_type() == at::kHalf)
+    {
+        const c10::Half* g = G.data_ptr<c10::Half>();
+        const c10::Half* u = U.data_ptr<c10::Half>();
+        c10::Half* y = Y.data_ptr<c10::Half>();
+
+        constexpr int VEC = 2;
+
+        bool canVectorize =
+            numElements % VEC == 0 &&
+            isAligned(g, sizeof(__half2)) &&
+            isAligned(u, sizeof(__half2)) &&
+            isAligned(y, sizeof(__half2));
+
+        if(canVectorize)
+        {
+            int64_t numVecs = numElements / VEC;
+
+            int gridSize = getGridSize(numVecs);
+
+            swigluV2Half2Kernel
+                <<<gridSize, BLOCK_SIZE, 0, stream>>>(
+                    reinterpret_cast<const __half2*>(g),
+                    reinterpret_cast<const __half2*>(u),
+                    reinterpret_cast<__half2*>(y),
+                    numVecs
+                );
+        }
+        else
+        {
+            int gridSize = getGridSize(numElements);
+
+            swigluV2ScalarKernel<c10::Half>
+                <<<gridSize, BLOCK_SIZE, 0, stream>>>(
+                    g,
+                    u,
+                    y,
+                    numElements
+                );
+        }
+    }
+
+    // STEP 6: Select FP32 execution path
+    else
+    {
+        const float* g = G.data_ptr<float>();
+        const float* u = U.data_ptr<float>();
+        float* y = Y.data_ptr<float>();
+
+        constexpr int VEC = 4;
+
+        bool canVectorize =
+            numElements % VEC == 0 &&
+            isAligned(g, sizeof(float4)) &&
+            isAligned(u, sizeof(float4)) &&
+            isAligned(y, sizeof(float4));
+
+        if(canVectorize)
+        {
+            int64_t numVecs = numElements / VEC;
+
+            int gridSize = getGridSize(numVecs);
+
+            swigluV2Float4Kernel
+                <<<gridSize, BLOCK_SIZE, 0, stream>>>(
+                    reinterpret_cast<const float4*>(g),
+                    reinterpret_cast<const float4*>(u),
+                    reinterpret_cast<float4*>(y),
+                    numVecs
+                );
+        }
+        else
+        {
+            int gridSize = getGridSize(numElements);
+
+            swigluV2ScalarKernel<float>
+                <<<gridSize, BLOCK_SIZE, 0, stream>>>(
+                    g,
+                    u,
+                    y,
+                    numElements
+                );
+        }
+    }
+
+    C10_CUDA_KERNEL_LAUNCH_CHECK();
+    return Y;
+}

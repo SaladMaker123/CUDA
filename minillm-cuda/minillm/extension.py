@@ -17,6 +17,7 @@ SOURCES = [
     ROOT_DIR / "operators/rmsnorm/rmsnorm_v5.cu",
     ROOT_DIR / "operators/swiglu/swiglu_v0.cu",
     ROOT_DIR / "operators/swiglu/swiglu_v1.cu",
+    ROOT_DIR / "operators/swiglu/swiglu_v2.cu",
 ]
 
 
@@ -92,6 +93,10 @@ def swiglu_v1(G, U):
     return get_extension().swiglu_v1(G, U)
 
 
+def swiglu_v2(G, U):
+    return get_extension().swiglu_v2(G, U)
+
+
 if __name__ == "__main__":
     module = get_extension()
 
@@ -107,3 +112,4 @@ if __name__ == "__main__":
     print("RMSNorm V5 available:", hasattr(module, "rmsnorm_v5"))
     print("SwiGLU V0 available:", hasattr(module, "swiglu_v0"))
     print("SwiGLU V1 available:", hasattr(module, "swiglu_v1"))
+    print("SwiGLU V2 available:", hasattr(module, "swiglu_v2"))

@@ -58,6 +58,11 @@ torch::Tensor swigluV1(
     torch::Tensor U
 );
 
+torch::Tensor swigluV2(
+    torch::Tensor G,
+    torch::Tensor U
+);
+
 PYBIND11_MODULE(TORCH_EXTENSION_NAME, m)
 {
     m.def("vector_add", &vectorAdd, "CUDA Vector Add");
@@ -76,4 +81,5 @@ PYBIND11_MODULE(TORCH_EXTENSION_NAME, m)
 
     m.def("swiglu_v0", &swigluV0, "CUDA SwiGLU V0");
     m.def("swiglu_v1", &swigluV1, "CUDA SwiGLU V1");
+    m.def("swiglu_v2", &swigluV2, "CUDA SwiGLU V2");
 }
