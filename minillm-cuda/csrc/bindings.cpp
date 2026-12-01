@@ -48,6 +48,11 @@ torch::Tensor rmsnormV5(
     int64_t blockSize
 );
 
+torch::Tensor swigluV0(
+    torch::Tensor G,
+    torch::Tensor U
+);
+
 PYBIND11_MODULE(TORCH_EXTENSION_NAME, m)
 {
     m.def("vector_add", &vectorAdd, "CUDA Vector Add");
@@ -63,4 +68,6 @@ PYBIND11_MODULE(TORCH_EXTENSION_NAME, m)
     m.def("rmsnorm_v3b", &rmsnormV3B, "CUDA RMSNorm V3-B");
     m.def("rmsnorm_v4", &rmsnormV4, "CUDA RMSNorm V4");
     m.def("rmsnorm_v5", &rmsnormV5, "CUDA RMSNorm V5");
+
+    m.def("swiglu_v0", &swigluV0, "CUDA SwiGLU V0");
 }
