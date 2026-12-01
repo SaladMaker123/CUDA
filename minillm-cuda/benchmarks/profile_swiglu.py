@@ -3,11 +3,12 @@ import argparse
 import torch
 
 from flashinfer.activation import silu_and_mul
-from minillm.extension import get_extension, swiglu_v0
+from minillm.extension import get_extension, swiglu_v0, swiglu_v1
 
 
 VERSIONS = {
     "v0": swiglu_v0,
+    "v1": swiglu_v1,
 }
 
 
