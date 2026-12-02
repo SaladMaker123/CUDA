@@ -3,7 +3,7 @@ import argparse
 import torch
 import torch.nn.functional as F
 
-from minillm.extension import get_extension, swiglu_v0, swiglu_v1, swiglu_v2, swiglu_v3
+from minillm.extension import get_extension, swiglu_v0, swiglu_v1, swiglu_v2, swiglu_v3, swiglu_v4
 
 
 VERSIONS = {
@@ -11,6 +11,7 @@ VERSIONS = {
     "v1": swiglu_v1,
     "v2": swiglu_v2,
     "v3": swiglu_v3,
+    "v4": swiglu_v4,
 }
 
 SHAPES = [
