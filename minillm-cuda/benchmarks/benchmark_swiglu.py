@@ -6,7 +6,7 @@ import torch.nn.functional as F
 import flashinfer
 
 from flashinfer.activation import silu_and_mul
-from minillm.extension import get_extension, swiglu_v0, swiglu_v1, swiglu_v2, swiglu_v3, swiglu_v4, swiglu_v5
+from minillm.extension import get_extension, swiglu_v0, swiglu_v1, swiglu_v2, swiglu_v3, swiglu_v4, swiglu_v5, swiglu
 
 
 VERSIONS = {
@@ -16,6 +16,7 @@ VERSIONS = {
     "v3": swiglu_v3,
     "v4": swiglu_v4,
     "v5": swiglu_v5,
+    "final": swiglu,
 }
 
 SHAPES = [

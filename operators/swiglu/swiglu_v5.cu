@@ -11,6 +11,7 @@
 #include <cstddef>
 #include <cmath>
 #include <limits>
+#include <utility>
 
 // Address alignment check
 static bool isAligned(const void* ptr, size_t alignment)
@@ -461,4 +462,44 @@ at::Tensor swigluV5(
     C10_CUDA_KERNEL_LAUNCH_CHECK();
 
     return Y;
+}
+
+// Final parameter selection
+std::pair<int64_t, int64_t> selectSwiGLUConfig(
+    const at::Tensor& G
+)
+{
+    int64_t numElements = G.numel();
+
+    // FP16 Decode
+    if(G.scalar_type() == at::kHalf &&
+       G.dim() >= 1 &&
+       G.size(-1) == 4864 &&
+       numElements == 4864)
+    {
+        return {64, 1};
+    }
+
+    // FP32 large input
+    if(G.scalar_type() == at::kFloat &&
+       numElements >= 2048 * 4864)
+    {
+        return {512, 1};
+    }
+
+    // Default vectorized path
+    return {256, 0};
+}
+
+// Final CUDA Launcher
+at::Tensor swigluFinal(
+    at::Tensor G,
+    at::Tensor U
+)
+{
+    auto config = selectSwiGLUConfig(G);
+
+    return swigluV5(
+        G, U, config.first, config.second
+    );
 }

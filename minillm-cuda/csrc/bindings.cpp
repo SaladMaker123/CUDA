@@ -1,4 +1,6 @@
 #include <torch/extension.h>
+#include <pybind11/stl.h>
+#include <utility>
 
 torch::Tensor vectorAdd(
     torch::Tensor A,
@@ -80,6 +82,15 @@ torch::Tensor swigluV5(
     int64_t vectorWidth
 );
 
+std::pair<int64_t, int64_t> selectSwiGLUConfig(
+    const torch::Tensor& G
+);
+
+torch::Tensor swigluFinal(
+    torch::Tensor G,
+    torch::Tensor U
+);
+
 PYBIND11_MODULE(TORCH_EXTENSION_NAME, m)
 {
     m.def("vector_add", &vectorAdd, "CUDA Vector Add");
@@ -102,4 +113,6 @@ PYBIND11_MODULE(TORCH_EXTENSION_NAME, m)
     m.def("swiglu_v3", &swigluV3, "CUDA SwiGLU V3");
     m.def("swiglu_v4", &swigluV4, "CUDA SwiGLU V4");
     m.def("swiglu_v5", &swigluV5, "CUDA SwiGLU V5");
+    m.def("select_swiglu_config", &selectSwiGLUConfig);
+    m.def("swiglu", &swigluFinal, "CUDA SwiGLU Final");
 }

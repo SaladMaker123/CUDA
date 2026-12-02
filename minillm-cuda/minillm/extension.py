@@ -114,6 +114,14 @@ def swiglu_v5(G, U, block_size=256, vector_width=0):
     )
 
 
+def select_swiglu_config(G):
+    return get_extension().select_swiglu_config(G)
+
+
+def swiglu(G, U):
+    return get_extension().swiglu(G, U)
+
+
 if __name__ == "__main__":
     module = get_extension()
 
@@ -133,3 +141,4 @@ if __name__ == "__main__":
     print("SwiGLU V3 available:", hasattr(module, "swiglu_v3"))
     print("SwiGLU V4 available:", hasattr(module, "swiglu_v4"))
     print("SwiGLU V5 available:", hasattr(module, "swiglu_v5"))
+    print("SwiGLU Final available:", hasattr(module, "swiglu"))
