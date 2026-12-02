@@ -2,11 +2,12 @@ import argparse
 
 import torch
 
-from minillm.extension import get_extension, rope_v0
+from minillm.extension import get_extension, rope_v0, rope_v1
 
 
 VERSIONS = {
     "v0": rope_v0,
+    "v1": rope_v1,
 }
 
 
