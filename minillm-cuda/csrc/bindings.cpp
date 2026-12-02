@@ -91,6 +91,13 @@ torch::Tensor swigluFinal(
     torch::Tensor U
 );
 
+std::pair<torch::Tensor, torch::Tensor> ropeV0(
+    torch::Tensor Q,
+    torch::Tensor K,
+    torch::Tensor Cos,
+    torch::Tensor Sin
+);
+
 PYBIND11_MODULE(TORCH_EXTENSION_NAME, m)
 {
     m.def("vector_add", &vectorAdd, "CUDA Vector Add");
@@ -115,4 +122,5 @@ PYBIND11_MODULE(TORCH_EXTENSION_NAME, m)
     m.def("swiglu_v5", &swigluV5, "CUDA SwiGLU V5");
     m.def("select_swiglu_config", &selectSwiGLUConfig);
     m.def("swiglu", &swigluFinal, "CUDA SwiGLU Final");
+    m.def("rope_v0", &ropeV0, "CUDA RoPE V0");
 }
