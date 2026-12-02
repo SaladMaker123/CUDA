@@ -20,6 +20,7 @@ SOURCES = [
     ROOT_DIR / "operators/swiglu/swiglu_v2.cu",
     ROOT_DIR / "operators/swiglu/swiglu_v3.cu",
     ROOT_DIR / "operators/swiglu/swiglu_v4.cu",
+    ROOT_DIR / "operators/swiglu/swiglu_v5.cu",
 ]
 
 
@@ -107,6 +108,12 @@ def swiglu_v4(G, U):
     return get_extension().swiglu_v4(G, U)
 
 
+def swiglu_v5(G, U, block_size=256, vector_width=0):
+    return get_extension().swiglu_v5(
+        G, U, block_size, vector_width
+    )
+
+
 if __name__ == "__main__":
     module = get_extension()
 
@@ -125,3 +132,4 @@ if __name__ == "__main__":
     print("SwiGLU V2 available:", hasattr(module, "swiglu_v2"))
     print("SwiGLU V3 available:", hasattr(module, "swiglu_v3"))
     print("SwiGLU V4 available:", hasattr(module, "swiglu_v4"))
+    print("SwiGLU V5 available:", hasattr(module, "swiglu_v5"))

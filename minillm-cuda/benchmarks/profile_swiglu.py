@@ -3,7 +3,7 @@ import argparse
 import torch
 
 from flashinfer.activation import silu_and_mul
-from minillm.extension import get_extension, swiglu_v0, swiglu_v1, swiglu_v2, swiglu_v3, swiglu_v4
+from minillm.extension import get_extension, swiglu_v0, swiglu_v1, swiglu_v2, swiglu_v3, swiglu_v4, swiglu_v5
 
 
 VERSIONS = {
@@ -12,6 +12,7 @@ VERSIONS = {
     "v2": swiglu_v2,
     "v3": swiglu_v3,
     "v4": swiglu_v4,
+    "v5": swiglu_v5,
 }
 
 
@@ -41,6 +42,20 @@ def main():
 
     parser.add_argument(
         "--warmup", type=int, default=20
+    )
+
+    parser.add_argument(
+        "--block-size",
+        type=int,
+        choices=[64, 128, 256, 512],
+        default=256,
+    )
+
+    parser.add_argument(
+        "--vector-width",
+        type=int,
+        choices=[0, 1, 2, 4, 8],
+        default=0,
     )
 
     args = parser.parse_args()
@@ -82,7 +97,12 @@ def main():
     else:
         operator = VERSIONS[args.version]
 
-        fn = lambda: operator(G, U)
+        if args.version == "v5":
+            fn = lambda: operator(
+                G, U, args.block_size, args.vector_width
+            )
+        else:
+            fn = lambda: operator(G, U)
 
     print("GPU:", torch.cuda.get_device_name(0))
     print("Version:", args.version)

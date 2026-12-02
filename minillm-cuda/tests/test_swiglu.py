@@ -3,7 +3,7 @@ import argparse
 import torch
 import torch.nn.functional as F
 
-from minillm.extension import get_extension, swiglu_v0, swiglu_v1, swiglu_v2, swiglu_v3, swiglu_v4
+from minillm.extension import get_extension, swiglu_v0, swiglu_v1, swiglu_v2, swiglu_v3, swiglu_v4, swiglu_v5
 
 
 VERSIONS = {
@@ -12,6 +12,7 @@ VERSIONS = {
     "v2": swiglu_v2,
     "v3": swiglu_v3,
     "v4": swiglu_v4,
+    "v5": swiglu_v5,
 }
 
 SHAPES = [
@@ -236,6 +237,102 @@ def test_invalid_inputs(fn):
     return passed, len(cases)
 
 
+def test_v5_parameters():
+    print("\n========== V5 Parameter Tests ==========")
+
+    passed = 0
+    total = 0
+
+    for dtype in [torch.float16, torch.float32]:
+        if dtype == torch.float16:
+            widths = [1, 2, 8]
+            atol, rtol = 2e-3, 2e-3
+        else:
+            widths = [1, 4]
+            atol, rtol = 1e-5, 1e-5
+
+        for M, N in [(1, 4864), (512, 4864)]:
+            G = torch.randn(
+                (M, N), device="cuda", dtype=dtype
+            )
+            U = torch.randn_like(G)
+
+            for block_size in [64, 128, 256, 512]:
+                for width in widths:
+                    fn = lambda G, U: swiglu_v5(
+                        G, U, block_size, width
+                    )
+
+                    name = (
+                        f"{dtype} M={M} "
+                        f"B={block_size} V={width}"
+                    )
+
+                    ok, _ = check_case(
+                        fn, G, U, name, atol, rtol
+                    )
+
+                    passed += int(ok)
+                    total += 1
+
+    return passed, total
+
+
+def test_v5_invalid_parameters():
+    print("\n========== V5 Invalid Parameters ==========")
+
+    G = torch.randn(4864, device="cuda", dtype=torch.float16)
+    U = torch.randn_like(G)
+
+    G32 = G.float()
+    U32 = U.float()
+
+    cases = [
+        ("Invalid block size", G, U, 96, 1,
+         "Invalid block size"),
+
+        ("Invalid FP16 width", G, U, 256, 4,
+         "Invalid FP16 vector width"),
+
+        ("Invalid FP32 width", G32, U32, 256, 8,
+         "Invalid FP32 vector width"),
+
+        ("Invalid half2 size", G[:-1], U[:-1], 256, 2,
+         "Invalid half2 alignment or size"),
+
+        ("Invalid uint4 size", G[:-2], U[:-2], 256, 8,
+         "Invalid uint4 alignment or size"),
+
+        ("Invalid float4 size", G32[:-1], U32[:-1], 256, 4,
+         "Invalid float4 alignment or size"),
+
+        ("Misaligned half2", G[1:-1], U[1:-1], 256, 2,
+         "Invalid half2 alignment or size"),
+
+        ("Misaligned uint4", G[1:-7], U[1:-7], 256, 8,
+         "Invalid uint4 alignment or size"),
+
+        ("Misaligned float4", G32[1:-3], U32[1:-3], 256, 4,
+         "Invalid float4 alignment or size"),
+    ]
+
+    passed = 0
+
+    for name, gate, up, block, width, expected in cases:
+        try:
+            swiglu_v5(gate, up, block, width)
+        except RuntimeError as exc:
+            if expected in str(exc):
+                print(f"{name:<30} PASS")
+                passed += 1
+            else:
+                print(f"{name:<30} FAIL: {exc}")
+        else:
+            print(f"{name:<30} FAIL: No exception raised")
+
+    return passed, len(cases)
+
+
 @torch.inference_mode()
 def main():
     parser = argparse.ArgumentParser()
@@ -265,6 +362,15 @@ def main():
     p, t = test_invalid_inputs(fn)
     passed += p
     total += t
+
+    if args.version == "v5":
+        p, t = test_v5_parameters()
+        passed += p
+        total += t
+
+        p, t = test_v5_invalid_parameters()
+        passed += p
+        total += t
 
     print("\n========== Test Summary ==========")
     print(f"Version: {args.version}")

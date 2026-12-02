@@ -6,7 +6,7 @@ import torch.nn.functional as F
 import flashinfer
 
 from flashinfer.activation import silu_and_mul
-from minillm.extension import get_extension, swiglu_v0, swiglu_v1, swiglu_v2, swiglu_v3, swiglu_v4
+from minillm.extension import get_extension, swiglu_v0, swiglu_v1, swiglu_v2, swiglu_v3, swiglu_v4, swiglu_v5
 
 
 VERSIONS = {
@@ -15,6 +15,7 @@ VERSIONS = {
     "v2": swiglu_v2,
     "v3": swiglu_v3,
     "v4": swiglu_v4,
+    "v5": swiglu_v5,
 }
 
 SHAPES = [
@@ -81,7 +82,7 @@ def effective_bandwidth(M, N, element_size, time_us):
     return total_bytes / (time_us * 1000.0)
 
 
-def benchmark_shape(M, N, dtype, versions, warmup, repeat):
+def benchmark_shape(M, N, dtype, versions, warmup, repeat, tune=False):
     G = torch.randn(
         (M, N), device="cuda", dtype=dtype
     )
@@ -107,6 +108,22 @@ def benchmark_shape(M, N, dtype, versions, warmup, repeat):
         methods[name.upper()] = (
             lambda fn=fn: fn(G, U)
         )
+
+    if tune:
+        widths = (
+            [1, 2, 8]
+            if dtype == torch.float16
+            else [1, 4]
+        )
+
+        for block in [64, 128, 256, 512]:
+            for width in widths:
+                name = f"V5_B{block}_V{width}"
+
+                methods[name] = (
+                    lambda b=block, v=width:
+                    swiglu_v5(G, U, b, v)
+                )
 
     results = {}
 
@@ -145,6 +162,23 @@ def benchmark_shape(M, N, dtype, versions, warmup, repeat):
             f"{bw:>14.2f}"
             f"{speedup:>11.3f}x"
         )
+
+    if tune:
+        candidates = {
+            name: times[0]
+            for name, times in results.items()
+            if name.startswith("V5_B")
+        }
+
+        ranked = sorted(
+            candidates.items(),
+            key=lambda item: item[1]
+        )
+
+        print("\nTop 3 V5 configurations:")
+
+        for name, time_us in ranked[:3]:
+            print(f"{name:<16} {time_us:.3f} us")
 
     if "FlashInfer" in results:
         flashinfer_time = results["FlashInfer"][0]
@@ -188,6 +222,12 @@ def main():
         default=100,
     )
 
+    parser.add_argument(
+        "--tune",
+        action="store_true",
+        help="Benchmark all V5 parameter configurations",
+    )
+
     args = parser.parse_args()
 
     if args.warmup < 1 or args.repeat < 1:
@@ -228,6 +268,7 @@ def main():
                 versions,
                 args.warmup,
                 args.repeat,
+                args.tune,
             )
 
     print("\nBenchmark completed.")
