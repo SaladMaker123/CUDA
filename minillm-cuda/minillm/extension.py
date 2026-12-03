@@ -24,6 +24,7 @@ SOURCES = [
     ROOT_DIR / "operators/rope/rope_v0.cu",
     ROOT_DIR / "operators/rope/rope_v1.cu",
     ROOT_DIR / "operators/rope/rope_v2.cu",
+    ROOT_DIR / "operators/rope/rope_v3.cu",
 ]
 
 
@@ -158,3 +159,11 @@ if __name__ == "__main__":
 
 def rope_v1(Q, K, Cos, Sin):
     return get_extension().rope_v1(Q, K, Cos, Sin)
+
+
+def rope_v3(Q, K, Cos, Sin):
+    return get_extension().rope_v3(Q, K, Cos, Sin)
+
+
+def rope_v3_b32(Q, K, Cos, Sin):
+    return get_extension().rope_v3_b32(Q, K, Cos, Sin)

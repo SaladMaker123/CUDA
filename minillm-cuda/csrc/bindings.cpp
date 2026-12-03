@@ -112,6 +112,20 @@ std::pair<torch::Tensor, torch::Tensor> ropeV2(
     torch::Tensor Sin
 );
 
+std::pair<torch::Tensor, torch::Tensor> ropeV3(
+    torch::Tensor Q,
+    torch::Tensor K,
+    torch::Tensor Cos,
+    torch::Tensor Sin
+);
+
+std::pair<torch::Tensor, torch::Tensor> ropeV3B32(
+    torch::Tensor Q,
+    torch::Tensor K,
+    torch::Tensor Cos,
+    torch::Tensor Sin
+);
+
 PYBIND11_MODULE(TORCH_EXTENSION_NAME, m)
 {
     m.def("vector_add", &vectorAdd, "CUDA Vector Add");
@@ -139,4 +153,6 @@ PYBIND11_MODULE(TORCH_EXTENSION_NAME, m)
     m.def("rope_v0", &ropeV0, "CUDA RoPE V0");
     m.def("rope_v1", &ropeV1, "CUDA RoPE V1");
     m.def("rope_v2", &ropeV2, "CUDA RoPE V2");
+    m.def("rope_v3_b32", &ropeV3B32, "CUDA rope_v3_b32");
+    m.def("rope_v3", &ropeV3, "CUDA rope_v3");
 }
