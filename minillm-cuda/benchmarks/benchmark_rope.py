@@ -6,7 +6,7 @@ import flashinfer
 
 from flashinfer.rope import apply_rope_with_cos_sin_cache
 
-from minillm.extension import get_extension, rope_v0, rope_v1
+from minillm.extension import get_extension, rope_v0, rope_v1, rope_v2
 
 from tests.test_rope import make_inputs, rotate_half
 
@@ -14,6 +14,7 @@ from tests.test_rope import make_inputs, rotate_half
 VERSIONS = {
     "v0": rope_v0,
     "v1": rope_v1,
+    "v2": rope_v2,
 }
 
 

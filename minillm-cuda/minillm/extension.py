@@ -23,6 +23,7 @@ SOURCES = [
     ROOT_DIR / "operators/swiglu/swiglu_v5.cu",
     ROOT_DIR / "operators/rope/rope_v0.cu",
     ROOT_DIR / "operators/rope/rope_v1.cu",
+    ROOT_DIR / "operators/rope/rope_v2.cu",
 ]
 
 
@@ -126,6 +127,10 @@ def swiglu(G, U):
 
 def rope_v0(Q, K, Cos, Sin):
     return get_extension().rope_v0(Q, K, Cos, Sin)
+
+
+def rope_v2(Q, K, Cos, Sin):
+    return get_extension().rope_v2(Q, K, Cos, Sin)
 
 
 if __name__ == "__main__":
