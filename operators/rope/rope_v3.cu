@@ -596,4 +596,30 @@ std::pair<at::Tensor, at::Tensor> ropeV3B32(
     return ropeV3Impl(
         Q, K, Cos, Sin, SMALL_BLOCK_SIZE
     );
+}// V3 configurable block size
+std::pair<at::Tensor, at::Tensor>
+ropeV3WithBlockSize(
+    at::Tensor Q,
+    at::Tensor K,
+    at::Tensor Cos,
+    at::Tensor Sin,
+    int blockSize
+)
+{
+    TORCH_CHECK(
+        blockSize == 32  ||
+        blockSize == 64  ||
+        blockSize == 128 ||
+        blockSize == 256 ||
+        blockSize == 512,
+        "Unsupported block size"
+    );
+
+    return ropeV3Impl(
+        Q,
+        K,
+        Cos,
+        Sin,
+        blockSize
+    );
 }

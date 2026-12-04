@@ -26,6 +26,8 @@ SOURCES = [
     ROOT_DIR / "operators/rope/rope_v2.cu",
     ROOT_DIR / "operators/rope/rope_v3.cu",
     ROOT_DIR / "operators/rope/rope_v4.cu",
+    ROOT_DIR / "operators/rope/rope_v5.cu",
+    ROOT_DIR / "operators/rope/rope_final.cu",
 ]
 
 
@@ -172,3 +174,17 @@ def rope_v3_b32(Q, K, Cos, Sin):
 
 def rope_v4(Q, K, Cos, Sin):
     return get_extension().rope_v4(Q, K, Cos, Sin)
+
+
+def rope_v5(Q, K, Cos, Sin):
+    return get_extension().rope_v5(Q, K, Cos, Sin)
+
+
+def rope_v3_with_block_size(Q, K, Cos, Sin, block_size):
+    return get_extension().rope_v3_with_block_size(
+        Q, K, Cos, Sin, block_size
+    )
+
+
+def rope_final(Q, K, Cos, Sin):
+    return get_extension().rope_final(Q, K, Cos, Sin)

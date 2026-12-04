@@ -2,7 +2,10 @@ import argparse
 
 import torch
 
-from minillm.extension import get_extension, rope_v0, rope_v1, rope_v2, rope_v3, rope_v3_b32, rope_v4
+from minillm.extension import get_extension, rope_v0, rope_v1, rope_v2, rope_v3, rope_v3_b32, rope_v4, rope_v5
+
+
+from minillm.extension import rope_final
 
 
 VERSIONS = {
@@ -12,6 +15,8 @@ VERSIONS = {
     "v3": rope_v3,
     "v3_b32": rope_v3_b32,
     "v4": rope_v4,
+    "v5": rope_v5,
+    "final": rope_final,
 }
 
 

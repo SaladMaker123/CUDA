@@ -133,6 +133,29 @@ std::pair<torch::Tensor, torch::Tensor> ropeV4(
     torch::Tensor Sin
 );
 
+std::pair<torch::Tensor, torch::Tensor> ropeV5(
+    torch::Tensor Q,
+    torch::Tensor K,
+    torch::Tensor Cos,
+    torch::Tensor Sin
+);
+
+std::pair<torch::Tensor, torch::Tensor>
+ropeV3WithBlockSize(
+    torch::Tensor Q,
+    torch::Tensor K,
+    torch::Tensor Cos,
+    torch::Tensor Sin,
+    int blockSize
+);
+
+std::pair<torch::Tensor, torch::Tensor> ropeFinal(
+    torch::Tensor Q,
+    torch::Tensor K,
+    torch::Tensor Cos,
+    torch::Tensor Sin
+);
+
 PYBIND11_MODULE(TORCH_EXTENSION_NAME, m)
 {
     m.def("vector_add", &vectorAdd, "CUDA Vector Add");
@@ -162,5 +185,8 @@ PYBIND11_MODULE(TORCH_EXTENSION_NAME, m)
     m.def("rope_v2", &ropeV2, "CUDA RoPE V2");
     m.def("rope_v3_b32", &ropeV3B32, "CUDA rope_v3_b32");
     m.def("rope_v3", &ropeV3, "CUDA rope_v3");
+    m.def("rope_v3_with_block_size", &ropeV3WithBlockSize, "CUDA RoPE V3 configurable block size");
     m.def("rope_v4", &ropeV4, "CUDA RoPE V4");
+    m.def("rope_v5", &ropeV5, "CUDA RoPE V5");
+    m.def("rope_final", &ropeFinal, "CUDA RoPE Final");
 }
