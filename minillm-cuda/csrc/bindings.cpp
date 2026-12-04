@@ -156,6 +156,18 @@ std::pair<torch::Tensor, torch::Tensor> ropeFinal(
     torch::Tensor Sin
 );
 
+torch::Tensor softmaxV0(
+    torch::Tensor X
+);
+
+torch::Tensor softmaxV1(
+    torch::Tensor X
+);
+
+torch::Tensor softmaxV2(
+    torch::Tensor X
+);
+
 PYBIND11_MODULE(TORCH_EXTENSION_NAME, m)
 {
     m.def("vector_add", &vectorAdd, "CUDA Vector Add");
@@ -189,4 +201,7 @@ PYBIND11_MODULE(TORCH_EXTENSION_NAME, m)
     m.def("rope_v4", &ropeV4, "CUDA RoPE V4");
     m.def("rope_v5", &ropeV5, "CUDA RoPE V5");
     m.def("rope_final", &ropeFinal, "CUDA RoPE Final");
+    m.def("softmax_v0", &softmaxV0, "CUDA Softmax V0");
+    m.def("softmax_v1", &softmaxV1, "CUDA Softmax V1");
+    m.def("softmax_v2", &softmaxV2, "CUDA Softmax V2");
 }

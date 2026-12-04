@@ -28,6 +28,9 @@ SOURCES = [
     ROOT_DIR / "operators/rope/rope_v4.cu",
     ROOT_DIR / "operators/rope/rope_v5.cu",
     ROOT_DIR / "operators/rope/rope_final.cu",
+    ROOT_DIR / "operators/softmax/softmax_v0.cu",
+    ROOT_DIR / "operators/softmax/softmax_v1.cu",
+    ROOT_DIR / "operators/softmax/softmax_v2.cu",
 ]
 
 
@@ -188,3 +191,15 @@ def rope_v3_with_block_size(Q, K, Cos, Sin, block_size):
 
 def rope_final(Q, K, Cos, Sin):
     return get_extension().rope_final(Q, K, Cos, Sin)
+
+
+def softmax_v0(X):
+    return get_extension().softmax_v0(X)
+
+
+def softmax_v1(X):
+    return get_extension().softmax_v1(X)
+
+
+def softmax_v2(X):
+    return get_extension().softmax_v2(X)
