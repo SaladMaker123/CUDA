@@ -6,12 +6,24 @@ from minillm.extension import (
     softmax_v0,
     softmax_v1,
     softmax_v2,
+    softmax_v3,
+    softmax_v4,
+    softmax_v5,
+    softmax_v6,
+    softmax_v7,
+    softmax_final,
 )
 
 VERSIONS = {
     "v0": softmax_v0,
     "v1": softmax_v1,
     "v2": softmax_v2,
+    "v3": softmax_v3,
+    "v4": softmax_v4,
+    "v5": softmax_v5,
+    "v6": softmax_v6,
+    "v7": softmax_v7,
+    "final": softmax_final,
 }
 
 ATOL = 1e-5

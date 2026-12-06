@@ -31,6 +31,12 @@ SOURCES = [
     ROOT_DIR / "operators/softmax/softmax_v0.cu",
     ROOT_DIR / "operators/softmax/softmax_v1.cu",
     ROOT_DIR / "operators/softmax/softmax_v2.cu",
+    ROOT_DIR / "operators/softmax/softmax_v3.cu",
+    ROOT_DIR / "operators/softmax/softmax_v4.cu",
+    ROOT_DIR / "operators/softmax/softmax_v5.cu",
+    ROOT_DIR / "operators/softmax/softmax_v6.cu",
+    ROOT_DIR / "operators/softmax/softmax_v7.cu",
+    ROOT_DIR / "operators/softmax/softmax_final.cu",
 ]
 
 
@@ -203,3 +209,27 @@ def softmax_v1(X):
 
 def softmax_v2(X):
     return get_extension().softmax_v2(X)
+
+
+def softmax_v3(X):
+    return get_extension().softmax_v3(X)
+
+
+def softmax_v4(X):
+    return get_extension().softmax_v4(X)
+
+
+def softmax_v5(X):
+    return get_extension().softmax_v5(X)
+
+
+def softmax_v6(X):
+    return get_extension().softmax_v6(X)
+
+
+def softmax_v7(X):
+    return get_extension().softmax_v7(X)
+
+
+def softmax_final(X):
+    return get_extension().softmax_final(X)

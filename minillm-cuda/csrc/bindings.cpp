@@ -168,6 +168,30 @@ torch::Tensor softmaxV2(
     torch::Tensor X
 );
 
+torch::Tensor softmaxV3(
+    torch::Tensor X
+);
+
+torch::Tensor softmaxV4(
+    torch::Tensor X
+);
+
+torch::Tensor softmaxV5(
+    torch::Tensor X
+);
+
+torch::Tensor softmaxV6(
+    torch::Tensor X
+);
+
+torch::Tensor softmaxV7(
+    torch::Tensor X
+);
+
+torch::Tensor softmaxFinal(
+    torch::Tensor X
+);
+
 PYBIND11_MODULE(TORCH_EXTENSION_NAME, m)
 {
     m.def("vector_add", &vectorAdd, "CUDA Vector Add");
@@ -204,4 +228,10 @@ PYBIND11_MODULE(TORCH_EXTENSION_NAME, m)
     m.def("softmax_v0", &softmaxV0, "CUDA Softmax V0");
     m.def("softmax_v1", &softmaxV1, "CUDA Softmax V1");
     m.def("softmax_v2", &softmaxV2, "CUDA Softmax V2");
+    m.def("softmax_v3", &softmaxV3, "CUDA Softmax V3");
+    m.def("softmax_v4", &softmaxV4, "CUDA Softmax V4");
+    m.def("softmax_v5", &softmaxV5, "CUDA Softmax V5");
+    m.def("softmax_v6", &softmaxV6, "CUDA Softmax V6");
+    m.def("softmax_v7", &softmaxV7, "CUDA Softmax V7");
+    m.def("softmax_final", &softmaxFinal, "CUDA Softmax Final");
 }
