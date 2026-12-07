@@ -37,6 +37,17 @@ SOURCES = [
     ROOT_DIR / "operators/softmax/softmax_v6.cu",
     ROOT_DIR / "operators/softmax/softmax_v7.cu",
     ROOT_DIR / "operators/softmax/softmax_final.cu",
+    ROOT_DIR / "operators/gemv/reference/gemv_cublas.cu",
+    ROOT_DIR / "operators/gemv/gemv_v0.cu",
+    ROOT_DIR / "operators/gemv/gemv_v1.cu",
+    ROOT_DIR / "operators/gemv/gemv_v2.cu",
+    ROOT_DIR / "operators/gemv/gemv_v3.cu",
+    ROOT_DIR / "operators/gemv/gemv_v4.cu",
+    ROOT_DIR / "operators/gemv/gemv_v5.cu",
+    ROOT_DIR / "operators/gemv/gemv_v6.cu",
+    ROOT_DIR / "operators/gemv/gemv_v7.cu",
+    ROOT_DIR / "operators/gemv/gemv_v8.cu",
+    ROOT_DIR / "operators/gemv/gemv_final.cu",
 ]
 
 
@@ -47,6 +58,7 @@ def get_extension():
         sources=[str(path) for path in SOURCES],
         extra_cflags=["-O3"],
         extra_cuda_cflags=["-O3"],
+        extra_ldflags=["-lcublas"],
         with_cuda=True,
         verbose=True,
     )
@@ -233,3 +245,59 @@ def softmax_v7(X):
 
 def softmax_final(X):
     return get_extension().softmax_final(X)
+
+
+def gemv_v0(W, X):
+    return get_extension().gemv_v0(W, X)
+
+
+def gemv_v1(W, X):
+    return get_extension().gemv_v1(W, X)
+
+
+def gemv_v2(W, X):
+    return get_extension().gemv_v2(W, X)
+
+
+def gemv_v3(W, X):
+    return get_extension().gemv_v3(W, X)
+
+
+def gemv_v4(W, X):
+    return get_extension().gemv_v4(W, X)
+
+
+def gemv_v5(W, X):
+    return get_extension().gemv_v5(W, X)
+
+
+def gemv_v6(W, X):
+    return get_extension().gemv_v6(W, X)
+
+
+def gemv_v7(W, X):
+    return get_extension().gemv_v7(W, X)
+
+
+def gemv_v8(W, X):
+    return get_extension().gemv_v8(W, X)
+
+
+def gemv_final(W, X):
+    return get_extension().gemv_final(W, X)
+
+
+def gemv_tune(W, X, blockSize, vec, rowsPerWarp):
+    return get_extension().gemv_tune(W, X, blockSize, vec, rowsPerWarp)
+
+
+def gemv_v7_split(W, X, splitK):
+    return get_extension().gemv_v7_split(W, X, splitK)
+
+
+def gemv_v8_split(W, X, splitK):
+    return get_extension().gemv_v8_split(W, X, splitK)
+
+
+def gemv_cublas(W, X):
+    return get_extension().gemv_cublas(W, X)

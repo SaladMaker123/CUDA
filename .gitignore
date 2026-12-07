@@ -52,3 +52,6 @@ operators/gemm/task*/results/*-sass.txt
 # Nsight Compute profiling reports
 *.ncu-rep
 **/ncu/**/*.csv
+
+# GEMV experiment archives
+/operators/gemv/*.tar.gz

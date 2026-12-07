@@ -192,6 +192,81 @@ torch::Tensor softmaxFinal(
     torch::Tensor X
 );
 
+torch::Tensor gemvV0(
+    torch::Tensor W,
+    torch::Tensor X
+);
+
+torch::Tensor gemvV1(
+    torch::Tensor W,
+    torch::Tensor X
+);
+
+torch::Tensor gemvV2(
+    torch::Tensor W,
+    torch::Tensor X
+);
+
+torch::Tensor gemvV3(
+    torch::Tensor W,
+    torch::Tensor X
+);
+
+torch::Tensor gemvV4(
+    torch::Tensor W,
+    torch::Tensor X
+);
+
+torch::Tensor gemvV5(
+    torch::Tensor W,
+    torch::Tensor X
+);
+
+torch::Tensor gemvV6(
+    torch::Tensor W,
+    torch::Tensor X
+);
+
+torch::Tensor gemvV7(
+    torch::Tensor W,
+    torch::Tensor X
+);
+
+torch::Tensor gemvV8(
+    torch::Tensor W,
+    torch::Tensor X
+);
+
+torch::Tensor gemvFinal(
+    torch::Tensor W,
+    torch::Tensor X
+);
+
+torch::Tensor gemvTune(
+    torch::Tensor W,
+    torch::Tensor X,
+    int64_t blockSize,
+    int64_t vec,
+    int64_t rowsPerWarp
+);
+
+torch::Tensor gemvV7Split(
+    torch::Tensor W,
+    torch::Tensor X,
+    int64_t splitK
+);
+
+torch::Tensor gemvV8Split(
+    torch::Tensor W,
+    torch::Tensor X,
+    int64_t splitK
+);
+
+torch::Tensor gemvCublas(
+    torch::Tensor W,
+    torch::Tensor X
+);
+
 PYBIND11_MODULE(TORCH_EXTENSION_NAME, m)
 {
     m.def("vector_add", &vectorAdd, "CUDA Vector Add");
@@ -234,4 +309,18 @@ PYBIND11_MODULE(TORCH_EXTENSION_NAME, m)
     m.def("softmax_v6", &softmaxV6, "CUDA Softmax V6");
     m.def("softmax_v7", &softmaxV7, "CUDA Softmax V7");
     m.def("softmax_final", &softmaxFinal, "CUDA Softmax Final");
+    m.def("gemv_cublas", &gemvCublas);
+    m.def("gemv_v0", &gemvV0);
+    m.def("gemv_v1", &gemvV1);
+    m.def("gemv_v2", &gemvV2);
+    m.def("gemv_v3", &gemvV3);
+    m.def("gemv_v4", &gemvV4);
+    m.def("gemv_v5", &gemvV5);
+    m.def("gemv_v6", &gemvV6);
+    m.def("gemv_v7", &gemvV7);
+    m.def("gemv_v8", &gemvV8);
+    m.def("gemv_tune", &gemvTune);
+    m.def("gemv_final", &gemvFinal);
+    m.def("gemv_v7_split", &gemvV7Split);
+    m.def("gemv_v8_split", &gemvV8Split);
 }
