@@ -10,7 +10,7 @@ from torch.utils.cpp_extension import load
 ROOT = Path(__file__).resolve().parents[2]
 
 OLD_SOURCE = (
-    ROOT / "operators/gemm/task5/hgemm-v10.cu"
+    ROOT / "operators/gemm/inference/reference/hgemm-v10.cu"
 )
 
 NEW_SOURCE = (

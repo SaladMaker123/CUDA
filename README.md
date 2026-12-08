@@ -1,132 +1,138 @@
-# CUDA — GPU 算子优化与 LLM 推理
+# MiniLLM-CUDA
 
-基于 CUDA C++ 开展 GPU 高性能算子开发、性能分析及大语言模型推理工程实践。
+面向 Qwen2.5 大语言模型推理的 CUDA C++ 算子开发与性能优化项目。
 
-项目围绕 GPU 硬件架构、并行计算、访存优化、Tensor Core、
-异步流水线及推理系统展开，逐步实现从独立 CUDA 算子开发
-到真实 LLM 推理系统集成的完整工程流程。
+基于 NVIDIA Blackwell GPU，自主实现高性能 CUDA 算子，
+围绕显存访问效率、线程级并行、Tensor Core、
+异步流水线及自适应 Kernel 分派进行优化，
+逐步完成从独立算子开发到真实模型推理集成的完整工程实践。
 
-## 项目模块
+## 1. 实验环境
 
-| 项目 | 主要内容 | 状态 |
-|---|---|---|
-| [GEMM](operators/gemm/) | FP32 GEMM、Tensor Core HGEMM 深度优化 | 开发完成，待性能分析 |
-| LLM Operators | RMSNorm、Softmax、RoPE、Attention 等算子 | 待开发 |
-| MiniLLM-CUDA | LLM 推理流程与自研 CUDA 算子集成 | 待集成 |
-
-## GEMM 深度优化
-
-围绕矩阵乘法实现多阶段性能优化实验，
-包括 GPU 硬件特性测试、分块计算、数据复用、
-共享内存优化及 Tensor Core 计算。
-
-### 实验内容
-
-| 任务 | 内容 |
+| 项目 | 配置 |
 |---|---|
-| [TASK0](operators/gemm/task0/) | GPU 理论计算性能分析 |
-| [TASK1](operators/gemm/task1/) | 硬件延迟实验 |
-| [TASK2](operators/gemm/task2/) | FMA 延迟与吞吐率实验 |
-| [TASK3](operators/gemm/task3/) | Roofline 模型与分块参数分析 |
-| [TASK4](operators/gemm/task4/) | FP32 GEMM 优化 |
-| [TASK5](operators/gemm/task5/) | Tensor Core HGEMM 深度优化 |
+| GPU | NVIDIA GeForce RTX 5070 Ti |
+| 架构 | Blackwell（SM120） |
+| SM 数量 | 70 |
+| 显存容量 | 16 GB |
+| L2 Cache | 48 MiB |
+| 理论显存带宽 | 896 GB/s |
+| CUDA Toolkit | 13.0 |
+| Nsight Compute | 2025.2.0 |
+| PyTorch | 2.9.1+cu130 |
+| Transformers | 4.57.6 |
+| FlashInfer | 0.7.6 |
+| 编程语言 | CUDA C++、C++17、Python |
 
-### 核心优化技术
+## 2. 模型配置
 
-- Block / Warp / Thread 分块计算
-- 寄存器分块与数据复用
-- WMMA、mma.sync 与 ldmatrix
-- cp.async 异步数据搬运
-- 共享内存双缓冲与三缓冲
-- Shared Memory Swizzle
-- Block 同步优化
-- 寄存器双缓冲
-- 向量化访存
-- 模板化 Kernel 与分块参数调优
+| 参数 | 配置 |
+|---|---|
+| 模型 | Qwen2.5-0.5B-Instruct |
+| 参数量 | 494M |
+| Transformer 层数 | 24 |
+| Hidden Size | 896 |
+| Intermediate Size | 4864 |
+| Attention Heads | 14 |
+| KV Heads | 2 |
+| Head Dimension | 64 |
+| Vocabulary Size | 151936 |
+| 推理精度 | FP16 |
 
-### 性能成果
+## 3. 开发进度
+
+| 任务 | 开发内容 | 状态 |
+|---|---|---|
+| TASK001 | 开发环境部署 | 完成 |
+| TASK002 | 原始模型推理基线 | 完成 |
+| TASK003 | PyTorch CUDA 扩展 | 完成 |
+| [TASK004](operators/rmsnorm/) | RMSNorm | 完成 |
+| [TASK005](operators/swiglu/) | SwiGLU | 完成 |
+| [TASK006](operators/rope/) | RoPE | 完成 |
+| [TASK007](operators/softmax/) | Softmax | 完成 |
+| [TASK008](operators/gemv/) | GEMV | 完成 |
+| [TASK009](operators/gemm/inference/) | GEMM 模型适配 | 完成 |
+| TASK010 | Prefill Attention | 待开发 |
+| TASK011 | Decode Attention | 待开发 |
+| TASK012 | 综合集成与性能分析 | 待开发 |
+| TASK013 | 工程完善与项目总结 | 待开发 |
+
+## 4. 核心算子性能
 
 测试平台：NVIDIA RTX 5070 Ti。
 
-| 项目 | 矩阵规模 | 最终性能 | 相对 cuBLAS |
-|---|---|---:|---:|
-| FP32 GEMM | 4096³ | 25.974 TFLOPS | 79.65% |
-| HGEMM | 4096³ | 95.551 TFLOPS | 97.60% |
-| HGEMM | 8192³ | 95.937 TFLOPS | 102.74% |
-| HGEMM | 1024×2048×512 | 70.977 TFLOPS | 107.35% |
-
-HGEMM 经过 V0～V10 共 13 个实验版本的迭代，
-4096³ 矩阵吞吐率由 56.594 TFLOPS 提升至 95.551 TFLOPS，
-加速比达到 1.688×。
-
-![HGEMM Optimization Ladder](operators/gemm/task5/figures/hgemm_ladder.png)
-
-详细实现、实验数据及优化分析见
-[TASK5 README](operators/gemm/task5/README.md)。
-
-## LLM Operators
-
-面向大语言模型推理开发高性能 CUDA 算子。
-
-计划实现：
-
-| 算子 | 功能 |
+| 算子 | 主要性能成果 |
 |---|---|
-| GEMM / GEMV | 线性层矩阵运算 |
-| RMSNorm | 均方根归一化 |
-| Softmax | 概率归一化 |
-| RoPE | 旋转位置编码 |
-| SwiGLU | 门控激活计算 |
-| Attention | 注意力计算 |
-| KV Cache | 键值缓存管理与相关算子 |
+| RMSNorm | 相比 PyTorch 最高加速 8.536× |
+| SwiGLU | 相比 PyTorch 最高加速 3.223×，相比 FlashInfer 最高加速 1.352× |
+| RoPE | 相比 PyTorch 最高加速 13.570×，相比 FlashInfer 最高加速 1.624× |
+| Softmax | 相比 PyTorch 最高加速 1.276×，实测显存带宽 762.41 GB/s |
+| GEMV | 相比 cuBLAS 最高加速 1.941×，有效带宽达到 851.00 GB/s |
+| GEMM | 相比 V0 最高加速 26.55×，最高吞吐率 82.49 TFLOPS |
 
-各算子独立进行正确性验证、性能测试及瓶颈分析，
-并逐步集成至 MiniLLM-CUDA 推理项目。
+各项数据采用对应算子报告中的正式实验结果，
+测试形状、计时方式及缓存条件详见各算子实验报告。
 
-## MiniLLM-CUDA
+以上为独立算子性能，不代表端到端模型推理加速比。
 
-面向真实大语言模型的轻量级推理工程项目。
+### GEMV 性能
 
-计划基于 Qwen2.5 模型实现推理流程，
-逐步接入自行开发的 CUDA 算子，
-研究模型推理中的计算、访存及调度优化。
+面向单 Token Decode 场景，
+通过 Warp 级归约、向量化访存及自适应参数分派优化计算。
 
-主要开发方向：
+- 相比初始版本最高加速 190.38 倍。
+- 10 组标准测试中，9 组快于 cuBLAS。
+- LM Head 有效带宽达到 851.00 GB/s。
+- NCU 实测 DRAM 吞吐率达到 768.15 GB/s。
 
-- 模型权重加载与管理
-- Tokenization 与自回归生成
-- Prefill / Decode 推理流程
-- KV Cache 管理
-- CUDA 自定义算子集成
-- 推理延迟、吞吐率及显存占用分析
+### GEMM 性能
 
-## 技术栈
+面向多 Token Prefill 场景，
+采用 Tensor Core、模板化分块、Split-K 及自动形状分派。
 
-| 类别 | 技术 |
+完成 36 种模板配置、35 组模型矩阵形状的参数搜索，
+并针对小矩阵及长 K 场景进行专项优化。
+
+| 指标 | Warm Event | Warm Graph | Cold Event |
+|---|---:|---:|---:|
+| 相比 V0 加速中位数 | 3.77× | 4.44× | 2.04× |
+| 相比 V0 最高加速 | 18.95× | 26.55× | 8.90× |
+| 相对 cuBLAS 性能中位数 | 92.19% | 91.03% | 86.67% |
+
+35 组矩阵形状在三种测试模式下均优于 V0。
+
+## 5. 核心优化技术
+
+| 优化方向 | 技术实现 |
 |---|---|
-| 编程语言 | C++17、CUDA C++、Python |
-| GPU 架构 | NVIDIA GPU |
-| 开发工具 | CUDA Toolkit、NVCC、VS Code |
-| 性能分析 | Nsight Compute、cuobjdump |
-| 正确性验证 | cuBLAS、Compute Sanitizer |
-| 推理框架 | PyTorch、Transformers（计划集成） |
-| 工程管理 | Git、Makefile、Shell |
+| 并行归约 | Shared Memory Reduction、Warp Shuffle |
+| 访存优化 | 合并访存、128-bit 向量化加载、half2 |
+| 数据复用 | Shared Memory Cache、Register Blocking |
+| Tensor Core | mma.sync、ldmatrix |
+| 异步流水线 | cp.async、共享内存双缓冲 |
+| 共享内存布局 | XOR Swizzle |
+| K 方向并行 | Split-K、FP32 部分结果归约 |
+| 参数调优 | Block Size、Warp Tile、Vector Width、Split-K |
+| 自适应分派 | 根据输入形状选择 Kernel 与模板参数 |
+| 性能分析 | Nsight Compute、CUDA Event、CUDA Graph |
+| 工程集成 | PyTorch C++ Extension、CUDA Stream |
 
-## 工程规范
+## 6. 原始模型推理基线
 
-- 统一正确性验证与 Benchmark 测试流程。
-- 保留所有正式实验版本及性能数据。
-- 通过同环境对照实验评价优化收益。
-- 记录优化过程、资源限制及性能瓶颈。
-- 支持开发环境自动化部署与实验复现。
+测试模型：Qwen2.5-0.5B-Instruct。
 
-## 项目进度
+FP16，Batch Size=1，输入 37 Token，
+固定生成 128 Token。
 
-- [x] GPU 硬件特性实验
-- [x] FP32 GEMM 优化
-- [x] Tensor Core HGEMM 深度优化
-- [x] 分块参数搜索
-- [ ] GEMM 统一 Nsight Compute 性能分析
-- [ ] LLM 核心算子开发
-- [ ] MiniLLM-CUDA 推理系统集成
-- [ ] 推理系统端到端性能优化
+| 性能指标 | 基线结果 |
+|---|---:|
+| TTFT（首词元延迟） | 24.751 ms |
+| TPOT（每输出词元耗时） | 22.311 ms/token |
+| 总生成延迟 | 2.859 s |
+| 整体吞吐量 | 44.785 tokens/s |
+| 解码吞吐量 | 44.829 tokens/s |
+| 峰值显存分配量 | 0.943 GiB |
+
+当前已完成主要基础推理算子的独立开发与性能验证。
+Attention 算子开发完成后，将进行完整模型集成，
+并评估 Prefill、Decode 及端到端推理性能。

@@ -13,8 +13,8 @@
 #include <cstdlib>
 #include <climits>
 
-#include "../../../common/cuda_check.h"
-#include "../../../common/cublas_check.h"
+#include "../../../../common/cuda_check.h"
+#include "../../../../common/cublas_check.h"
 
 constexpr int WARMUP = 10;
 constexpr int REPEAT = 20;
