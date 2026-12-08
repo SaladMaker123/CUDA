@@ -1,3 +1,4 @@
+#include <vector>
 #include <torch/extension.h>
 #include <pybind11/stl.h>
 #include <utility>
@@ -267,6 +268,47 @@ torch::Tensor gemvCublas(
     torch::Tensor X
 );
 
+
+torch::Tensor gemmV0(
+    torch::Tensor X,
+    torch::Tensor W
+);
+
+
+torch::Tensor gemmCublas(
+    torch::Tensor X,
+    torch::Tensor W
+);
+
+
+torch::Tensor gemmTune(
+    torch::Tensor X,
+    torch::Tensor W,
+    int64_t configId
+);
+
+std::vector<std::vector<int64_t>> gemmConfigs();
+
+
+torch::Tensor gemmSplitTune(
+    torch::Tensor X,
+    torch::Tensor W,
+    int64_t configId,
+    int64_t splitK
+);
+
+
+torch::Tensor gemmFinal(
+    torch::Tensor X,
+    torch::Tensor W
+);
+
+std::vector<int64_t> gemmFinalConfig(
+    int64_t M,
+    int64_t N,
+    int64_t K
+);
+
 PYBIND11_MODULE(TORCH_EXTENSION_NAME, m)
 {
     m.def("vector_add", &vectorAdd, "CUDA Vector Add");
@@ -310,6 +352,13 @@ PYBIND11_MODULE(TORCH_EXTENSION_NAME, m)
     m.def("softmax_v7", &softmaxV7, "CUDA Softmax V7");
     m.def("softmax_final", &softmaxFinal, "CUDA Softmax Final");
     m.def("gemv_cublas", &gemvCublas);
+    m.def("gemm_v0", &gemmV0);
+    m.def("gemm_tune", &gemmTune);
+    m.def("gemm_split_tune", &gemmSplitTune);
+    m.def("gemm_final", &gemmFinal);
+    m.def("gemm_final_config", &gemmFinalConfig);
+    m.def("gemm_configs", &gemmConfigs);
+    m.def("gemm_cublas", &gemmCublas);
     m.def("gemv_v0", &gemvV0);
     m.def("gemv_v1", &gemvV1);
     m.def("gemv_v2", &gemvV2);

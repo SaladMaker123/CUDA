@@ -55,3 +55,6 @@ operators/gemm/task*/results/*-sass.txt
 
 # GEMV experiment archives
 /operators/gemv/*.tar.gz
+
+# GEMM inference experiment outputs
+/operators/gemm/inference/results/

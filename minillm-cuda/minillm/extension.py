@@ -48,6 +48,9 @@ SOURCES = [
     ROOT_DIR / "operators/gemv/gemv_v7.cu",
     ROOT_DIR / "operators/gemv/gemv_v8.cu",
     ROOT_DIR / "operators/gemv/gemv_final.cu",
+    ROOT_DIR / "operators/gemm/inference/gemm_v0.cu",
+    ROOT_DIR / "operators/gemm/inference/gemm_final.cu",
+    ROOT_DIR / "operators/gemm/inference/reference/gemm_cublas.cu",
 ]
 
 
@@ -301,3 +304,35 @@ def gemv_v8_split(W, X, splitK):
 
 def gemv_cublas(W, X):
     return get_extension().gemv_cublas(W, X)
+
+
+def gemm_v0(X, W):
+    return get_extension().gemm_v0(X, W)
+
+
+def gemm_cublas(X, W):
+    return get_extension().gemm_cublas(X, W)
+
+
+def gemm_tune(X, W, config_id):
+    return get_extension().gemm_tune(
+        X, W, config_id
+    )
+
+
+def gemm_configs():
+    return get_extension().gemm_configs()
+
+
+def gemm_split_tune(X, W, config_id, split_k):
+    return get_extension().gemm_split_tune(
+        X, W, config_id, split_k
+    )
+
+
+def gemm_final(X, W):
+    return get_extension().gemm_final(X, W)
+
+
+def gemm_final_config(M, N, K):
+    return get_extension().gemm_final_config(M, N, K)
