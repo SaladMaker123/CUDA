@@ -52,7 +52,7 @@
 | [TASK007](operators/softmax/) | Softmax | 完成 |
 | [TASK008](operators/gemv/) | GEMV | 完成 |
 | [TASK009](operators/gemm/inference/) | GEMM 模型适配 | 完成 |
-| TASK010 | Prefill Attention | 待开发 |
+| [TASK010](operators/prefill_attention/) | Prefill Attention | 进行中（V0 完成） |
 | TASK011 | Decode Attention | 待开发 |
 | TASK012 | 综合集成与性能分析 | 待开发 |
 | TASK013 | 工程完善与项目总结 | 待开发 |

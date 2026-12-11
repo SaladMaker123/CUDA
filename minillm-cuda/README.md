@@ -91,6 +91,8 @@ GEMM 支持三种 Benchmark 模式：
 
 TASK001～TASK009 已完成。
 
+TASK010 已完成 V0 非融合基线，正在进行 FlashAttention 优化。
+
 当前处于基础推理算子开发阶段，
 尚未完成全部算子的模型内部替换。
 

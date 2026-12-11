@@ -58,3 +58,7 @@ operators/gemm/task*/results/*-sass.txt
 
 # GEMM inference experiment outputs
 /operators/gemm/inference/results/
+
+# Prefill Attention experiment outputs
+/operators/prefill_attention/results/
+/prefill_attention_*.tar.gz

@@ -309,6 +309,13 @@ std::vector<int64_t> gemmFinalConfig(
     int64_t K
 );
 
+torch::Tensor prefillAttentionV0(
+    torch::Tensor Q,
+    torch::Tensor K,
+    torch::Tensor V,
+    bool causal
+);
+
 PYBIND11_MODULE(TORCH_EXTENSION_NAME, m)
 {
     m.def("vector_add", &vectorAdd, "CUDA Vector Add");
@@ -356,6 +363,7 @@ PYBIND11_MODULE(TORCH_EXTENSION_NAME, m)
     m.def("gemm_tune", &gemmTune);
     m.def("gemm_split_tune", &gemmSplitTune);
     m.def("gemm_final", &gemmFinal);
+    m.def("prefill_attention_v0", &prefillAttentionV0);
     m.def("gemm_final_config", &gemmFinalConfig);
     m.def("gemm_configs", &gemmConfigs);
     m.def("gemm_cublas", &gemmCublas);

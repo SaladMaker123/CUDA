@@ -37,6 +37,7 @@ SOURCES = [
     ROOT_DIR / "operators/softmax/softmax_v6.cu",
     ROOT_DIR / "operators/softmax/softmax_v7.cu",
     ROOT_DIR / "operators/softmax/softmax_final.cu",
+    ROOT_DIR / "operators/prefill_attention/prefill_attention_v0.cu",
     ROOT_DIR / "operators/gemv/reference/gemv_cublas.cu",
     ROOT_DIR / "operators/gemv/gemv_v0.cu",
     ROOT_DIR / "operators/gemv/gemv_v1.cu",
@@ -336,3 +337,9 @@ def gemm_final(X, W):
 
 def gemm_final_config(M, N, K):
     return get_extension().gemm_final_config(M, N, K)
+
+
+def prefill_attention_v0(Q, K, V, causal=True):
+    return get_extension().prefill_attention_v0(
+        Q, K, V, causal
+    )
