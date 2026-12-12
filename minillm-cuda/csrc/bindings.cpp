@@ -316,6 +316,95 @@ torch::Tensor prefillAttentionV0(
     bool causal
 );
 
+torch::Tensor prefillAttentionV1(
+    torch::Tensor Q,
+    torch::Tensor K,
+    torch::Tensor V,
+    bool causal
+);
+
+torch::Tensor prefillAttentionV2(
+    torch::Tensor Q,
+    torch::Tensor K,
+    torch::Tensor V,
+    bool causal
+);
+
+torch::Tensor prefillAttentionV3(
+    torch::Tensor Q,
+    torch::Tensor K,
+    torch::Tensor V,
+    bool causal
+);
+
+torch::Tensor prefillAttentionV4(
+    torch::Tensor Q,
+    torch::Tensor K,
+    torch::Tensor V,
+    bool causal
+);
+
+torch::Tensor prefillAttentionV5(
+    torch::Tensor Q,
+    torch::Tensor K,
+    torch::Tensor V,
+    bool causal
+);
+
+torch::Tensor prefillAttentionV5B(
+    torch::Tensor Q,
+    torch::Tensor K,
+    torch::Tensor V,
+    bool causal
+);
+
+torch::Tensor prefillAttentionV6(
+    torch::Tensor Q,
+    torch::Tensor K,
+    torch::Tensor V,
+    bool causal
+);
+
+torch::Tensor prefillAttentionV7(
+    torch::Tensor Q,
+    torch::Tensor K,
+    torch::Tensor V,
+    bool causal
+);
+
+
+at::Tensor prefillAttentionV8(
+    at::Tensor Q,
+    at::Tensor K,
+    at::Tensor V,
+    bool causal
+);
+
+
+at::Tensor prefillAttentionV9(
+    at::Tensor Q,
+    at::Tensor K,
+    at::Tensor V,
+    bool causal
+);
+
+
+at::Tensor prefillAttentionTune(
+    at::Tensor Q,
+    at::Tensor K,
+    at::Tensor V,
+    bool causal,
+    int64_t configId
+);
+
+
+at::Tensor prefillAttentionFinal(
+    at::Tensor Q,
+    at::Tensor K,
+    at::Tensor V,
+    bool causal
+);
+
 PYBIND11_MODULE(TORCH_EXTENSION_NAME, m)
 {
     m.def("vector_add", &vectorAdd, "CUDA Vector Add");
@@ -364,6 +453,18 @@ PYBIND11_MODULE(TORCH_EXTENSION_NAME, m)
     m.def("gemm_split_tune", &gemmSplitTune);
     m.def("gemm_final", &gemmFinal);
     m.def("prefill_attention_v0", &prefillAttentionV0);
+    m.def("prefill_attention_v1", &prefillAttentionV1);
+    m.def("prefill_attention_v2", &prefillAttentionV2);
+    m.def("prefill_attention_v3", &prefillAttentionV3);
+    m.def("prefill_attention_v4", &prefillAttentionV4);
+    m.def("prefill_attention_v5", &prefillAttentionV5);
+    m.def("prefill_attention_v5b", &prefillAttentionV5B);
+    m.def("prefill_attention_v6", &prefillAttentionV6);
+    m.def("prefill_attention_v7", &prefillAttentionV7);
+    m.def("prefill_attention_v8", &prefillAttentionV8);
+    m.def("prefill_attention_v9", &prefillAttentionV9);
+    m.def("prefill_attention_tune", &prefillAttentionTune);
+    m.def("prefill_attention_final", &prefillAttentionFinal);
     m.def("gemm_final_config", &gemmFinalConfig);
     m.def("gemm_configs", &gemmConfigs);
     m.def("gemm_cublas", &gemmCublas);

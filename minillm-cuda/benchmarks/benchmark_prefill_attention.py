@@ -256,7 +256,7 @@ def flashinfer_attention(Q, K, V):
     return O
 
 
-def build_tasks(Q, K, V, versions):
+def build_tasks(Q, K, V, versions, with_baselines=False):
 
     tasks = {}
     backends = {}
@@ -280,21 +280,22 @@ def build_tasks(Q, K, V, versions):
             else f"MiniLLM CUDA {version}"
         )
 
-    tasks["torch_flash"] = (
-        lambda: pytorch_attention(Q, K, V)
-    )
+    if with_baselines:
+        tasks["torch_flash"] = (
+            lambda: pytorch_attention(Q, K, V)
+        )
 
-    tasks["flashinfer_fa2"] = (
-        lambda: flashinfer_attention(Q, K, V)
-    )
+        tasks["flashinfer_fa2"] = (
+            lambda: flashinfer_attention(Q, K, V)
+        )
 
-    backends["torch_flash"] = (
-        "FLASH_ATTENTION"
-    )
+        backends["torch_flash"] = (
+            "FLASH_ATTENTION"
+        )
 
-    backends["flashinfer_fa2"] = (
-        "fa2"
-    )
+        backends["flashinfer_fa2"] = (
+            "fa2"
+        )
 
     return tasks, backends
 
@@ -458,11 +459,16 @@ def main():
         default=["v0"],
     )
 
+    parser.add_argument(
+        "--with-baselines",
+        action="store_true",
+    )
+
     args = parser.parse_args()
 
     versions = list(
         dict.fromkeys(
-            ["v0"] + args.versions
+            args.versions
         )
     )
 
@@ -558,7 +564,8 @@ def main():
             graph_ops = select_graph_ops(S)
 
             tasks, backends = build_tasks(
-                Q, K, V, versions
+                Q, K, V, versions,
+                args.with_baselines
             )
 
             workspace_mib = (
@@ -856,7 +863,7 @@ def main():
     expected_summary = (
         len(lengths)
         * len(MODES)
-        * (len(versions) + 2)
+        * (len(versions) + (2 if args.with_baselines else 0))
     )
 
     expected_raw = (
@@ -865,7 +872,7 @@ def main():
 
     expected_correctness = (
         len(lengths)
-        * (len(versions) + 2)
+        * (len(versions) + (2 if args.with_baselines else 0))
     )
 
     passed_summary = sum(

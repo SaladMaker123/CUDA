@@ -38,6 +38,18 @@ SOURCES = [
     ROOT_DIR / "operators/softmax/softmax_v7.cu",
     ROOT_DIR / "operators/softmax/softmax_final.cu",
     ROOT_DIR / "operators/prefill_attention/prefill_attention_v0.cu",
+    ROOT_DIR / "operators/prefill_attention/prefill_attention_v1.cu",
+    ROOT_DIR / "operators/prefill_attention/prefill_attention_v2.cu",
+    ROOT_DIR / "operators/prefill_attention/prefill_attention_v3.cu",
+    ROOT_DIR / "operators/prefill_attention/prefill_attention_v4.cu",
+    ROOT_DIR / "operators/prefill_attention/prefill_attention_v5.cu",
+    ROOT_DIR / "operators/prefill_attention/prefill_attention_v5b.cu",
+    ROOT_DIR / "operators/prefill_attention/prefill_attention_v6.cu",
+    ROOT_DIR / "operators/prefill_attention/prefill_attention_v7.cu",
+    ROOT_DIR / "operators/prefill_attention/prefill_attention_v8.cu",
+    ROOT_DIR / "operators/prefill_attention/prefill_attention_v9.cu",
+    ROOT_DIR / "operators/prefill_attention/prefill_attention_tune.cu",
+    ROOT_DIR / "operators/prefill_attention/prefill_attention_final.cu",
     ROOT_DIR / "operators/gemv/reference/gemv_cublas.cu",
     ROOT_DIR / "operators/gemv/gemv_v0.cu",
     ROOT_DIR / "operators/gemv/gemv_v1.cu",
@@ -341,5 +353,73 @@ def gemm_final_config(M, N, K):
 
 def prefill_attention_v0(Q, K, V, causal=True):
     return get_extension().prefill_attention_v0(
+        Q, K, V, causal
+    )
+
+
+def prefill_attention_v1(Q, K, V, causal=True):
+    return get_extension().prefill_attention_v1(
+        Q, K, V, causal
+    )
+
+
+def prefill_attention_v2(Q, K, V, causal=True):
+    return get_extension().prefill_attention_v2(
+        Q, K, V, causal
+    )
+
+
+def prefill_attention_v3(Q, K, V, causal=True):
+    return get_extension().prefill_attention_v3(
+        Q, K, V, causal
+    )
+
+
+def prefill_attention_v4(Q, K, V, causal=True):
+    return get_extension().prefill_attention_v4(
+        Q, K, V, causal
+    )
+
+
+def prefill_attention_v5(Q, K, V, causal=True):
+    return get_extension().prefill_attention_v5(
+        Q, K, V, causal
+    )
+
+
+def prefill_attention_v5b(Q, K, V, causal=True):
+    return get_extension().prefill_attention_v5b(
+        Q, K, V, causal
+    )
+
+
+def prefill_attention_v6(Q, K, V, causal=True):
+    return get_extension().prefill_attention_v6(
+        Q, K, V, causal
+    )
+
+
+def prefill_attention_v7(Q, K, V, causal=True):
+    return get_extension().prefill_attention_v7(
+        Q, K, V, causal
+    )
+
+
+def prefill_attention_v8(Q, K, V, causal=True):
+    return get_extension().prefill_attention_v8(Q, K, V, causal)
+
+
+def prefill_attention_v9(Q, K, V, causal=True):
+    return get_extension().prefill_attention_v9(Q, K, V, causal)
+
+
+def prefill_attention_tune(Q, K, V, causal=True, config_id=0):
+    return get_extension().prefill_attention_tune(
+        Q, K, V, causal, config_id
+    )
+
+
+def prefill_attention_final(Q, K, V, causal=True):
+    return get_extension().prefill_attention_final(
         Q, K, V, causal
     )
